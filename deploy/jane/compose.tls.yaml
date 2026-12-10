@@ -1,36 +1,30 @@
 name: ai-workforce-tls
 # TLS fronts for Jane. rakazo and Keycloak both speak plain HTTP on a private network;
-# the browser needs HTTPS for the microphone and the OIDC flow, so each gets a proxy
-# rather than moving the services themselves.
+# the browser needs HTTPS for the microphone and the OIDC redirect, so each gets a proxy
+# rather than moving the services off plain HTTP.
 #
 #   sudo docker compose -p ai-workforce-tls -f deploy/jane/compose.tls.yaml up -d
 #
-# Certificates are generated on the host by make-certs.sh and mounted read-only. The CA
-# key is never mounted into a container.
-networks:
-  default:
-    name: ai-workforce-tls
-
+# Certificates come from make-certs.sh and are mounted read-only. The CA key is never
+# mounted into a container.
+#
+# Both proxies run on the host network. rakazo's web publishes on 127.0.0.1 only, so a
+# container on a bridge network cannot reach it — the production host's proxy is set up
+# the same way. The trade-off is that these two containers share the host's network stack.
 services:
   web-tls:
     image: nginx:1.29-alpine
     restart: unless-stopped
-    ports:
-      - '192.168.100.62:5443:5443'
-    extra_hosts:
-      - host.docker.internal:host-gateway
+    network_mode: host
     volumes:
       - ./nginx-web.conf:/etc/nginx/nginx.conf:ro
       - ${TLS_DIR:-/etc/ai-workforce-poc/tls}/fullchain.crt:/etc/nginx/certs/fullchain.crt:ro
       - ${TLS_DIR:-/etc/ai-workforce-poc/tls}/server.key:/etc/nginx/certs/server.key:ro
-    depends_on:
-      - keycloak-tls
 
   keycloak-tls:
     image: nginx:1.29-alpine
     restart: unless-stopped
-    ports:
-      - '192.168.100.62:6443:6443'
+    network_mode: host
     volumes:
       - ./nginx-keycloak.conf:/etc/nginx/nginx.conf:ro
       - ${TLS_DIR:-/etc/ai-workforce-poc/tls}/fullchain.crt:/etc/nginx/certs/fullchain.crt:ro
