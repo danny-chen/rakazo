@@ -17,6 +17,8 @@ services:
     restart: unless-stopped
     ports:
       - '192.168.100.62:5443:5443'
+    extra_hosts:
+      - host.docker.internal:host-gateway
     volumes:
       - ./nginx-web.conf:/etc/nginx/nginx.conf:ro
       - ${TLS_DIR:-/etc/ai-workforce-poc/tls}/fullchain.crt:/etc/nginx/certs/fullchain.crt:ro
