@@ -17,26 +17,16 @@ function dismiss() {
   } catch {}
 }
 
-/** Counts a sent message and, after five, asks once for a GitHub star until dismissed. */
+/**
+ * The upstream prompt asks for a star on the author's own repository. This deployment is not
+ * that repository, and a modal pointing somewhere else is at best confusing and at worst a
+ * nudge toward code we did not choose to run.
+ *
+ * The function stays so composer.tsx does not change, and so the next upstream sync has a
+ * one-line conflict to resolve rather than a deleted call site to reconcile.
+ */
 export function recordMessageSent(): void {
-  if (shownThisSession) return;
-  try {
-    if (localStorage.getItem(STAR_PROMPT_DISMISSED_KEY) !== null) return;
-    const sent = (Number(localStorage.getItem(STAR_PROMPT_SENT_KEY)) || 0) + 1;
-    localStorage.setItem(STAR_PROMPT_SENT_KEY, String(sent));
-    if (sent <= MESSAGES_BEFORE_ASKING) return;
-  } catch {
-    // Storage that cannot be written could not keep a dismissal, so never ask.
-    return;
-  }
-  shownThisSession = true;
-  toast.custom(() => <GitHubStarPrompt />, {
-    id: TOAST_ID,
-    // The default bottom-right corner covers the composer.
-    position: "top-right",
-    duration: Number.POSITIVE_INFINITY,
-    onDismiss: dismiss,
-  });
+  return;
 }
 
 export function resetStarPromptSessionForTests() {
