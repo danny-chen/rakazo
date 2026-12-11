@@ -58,7 +58,6 @@ import { ArchivedChats } from "./shell/sidebar/archived-chats";
 import { ShellSidebar } from "./shell/sidebar/shell-sidebar";
 import { BotsSidebarLayout } from "./shell/sidebar/sidebar-layout";
 import { SidebarRoster } from "./shell/sidebar/sidebar-roster";
-import { BrandMark } from "../components/brand-mark";
 import { SnoozedChats } from "./shell/sidebar/snoozed-chats";
 import { useChatSnooze } from "./shell/sidebar/use-chat-snooze";
 import { useMobileSidebar } from "./shell/sidebar/use-mobile-sidebar";
@@ -990,7 +989,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
 
   return (
     <SpaceRpcProvider spaceId={shellSpaceId}>
-      <BrandMark />
       {initialBotsLoaded || initialLoadFailed ? (
         <InboundOriginProvider value={bootstrapMe?.inboundOrigin}>
           <PagesProvider value={pages}>{shell}</PagesProvider>
