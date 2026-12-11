@@ -33,6 +33,11 @@
 services:
   api:
     environment:
+      # Private MCP endpoints. Adding a server by URL is otherwise rejected with
+      # "Connector URL must use HTTPS", which rules out every service on this network.
+      # integrations/mcp-servers.ts checks this in mayUsePrivateEndpoint(); it is
+      # scoped to loopback and RFC1918 and rakazo pins the resolved address per request.
+      MCP_ALLOW_PRIVATE_ENDPOINT: "true"
       NODE_EXTRA_CA_CERTS: /etc/ssl/certs/ai-workforce-ca.crt
     volumes:
       - ${TLS_DIR:-/etc/ai-workforce-poc/tls}/ca.crt:/etc/ssl/certs/ai-workforce-ca.crt:ro
@@ -40,6 +45,11 @@ services:
 
   worker:
     environment:
+      # Private MCP endpoints. Adding a server by URL is otherwise rejected with
+      # "Connector URL must use HTTPS", which rules out every service on this network.
+      # integrations/mcp-servers.ts checks this in mayUsePrivateEndpoint(); it is
+      # scoped to loopback and RFC1918 and rakazo pins the resolved address per request.
+      MCP_ALLOW_PRIVATE_ENDPOINT: "true"
       NODE_EXTRA_CA_CERTS: /etc/ssl/certs/ai-workforce-ca.crt
     volumes:
       - ${TLS_DIR:-/etc/ai-workforce-poc/tls}/ca.crt:/etc/ssl/certs/ai-workforce-ca.crt:ro
