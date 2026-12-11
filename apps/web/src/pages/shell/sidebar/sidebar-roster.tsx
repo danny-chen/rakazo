@@ -601,12 +601,16 @@ export function SidebarRoster({
                       )}
                     </ChatMenu>
                     {item.kind === "bot" ? (
+                      // The avatar is the click target. The row itself is a <button>, and a
+                      // button cannot contain another button, so this overlay sits outside
+                      // ChatMenu instead. The wrapper div above already carries `relative` and
+                      // `group/row`, which is what positions it over the avatar and reveals the
+                      // badge on hover.
+                      //
+                      // Sized from avatarSize rather than guessed, so it tracks the tiles, mini
+                      // and compact layouts instead of only the default one.
                       <button
                         type="button"
-                        // The row itself is a <button>, and a button cannot nest another
-                        // button, so this sits outside ChatMenu rather than inside the row.
-                        // The wrapper div above already carries `relative` and `group/row`,
-                        // which is what makes the hover reveal and the positioning work.
                         aria-label={t`Edit ${item.chat.name}`}
                         title={t`Edit Profile`}
                         onClick={(event) => {
@@ -620,9 +624,15 @@ export function SidebarRoster({
                             openChatSettings("bot", item.chat.id);
                           }
                         }}
-                        className="absolute end-1.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring group-hover/row:opacity-100 [@media(hover:none)]:opacity-100"
+                        style={{ width: avatarSize, height: avatarSize }}
+                        className="absolute start-2.5 top-1/2 -translate-y-1/2 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       >
-                        <Pencil size={13} strokeWidth={1.8} aria-hidden="true" />
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -end-0.5 -bottom-0.5 grid size-4 place-items-center rounded-full border border-sidebar bg-popover text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 [@media(hover:none)]:opacity-100"
+                        >
+                          <Pencil size={9} strokeWidth={2.2} />
+                        </span>
                       </button>
                     ) : null}
                   </div>
