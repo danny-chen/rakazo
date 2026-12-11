@@ -81,6 +81,20 @@ export function SidebarHeader({
     </IconTooltip>
   );
   return (
+    <>
+      {/* The mark gets its own line above the controls. At the end of the control row it
+          crowded the buttons, and the icon rail has no room for a wordmark at all. */}
+      {rail ? null : (
+        <div className="app-drag flex justify-center px-3 pt-3 pb-1">
+          <img
+            src="/altos-logo.png"
+            alt={t`ALTOS`}
+            title={t`ALTOS`}
+            className="h-[18px] w-auto select-none opacity-70"
+            draggable={false}
+          />
+        </div>
+      )}
     <div
       className={`app-drag flex items-center ${mini ? `flex-col gap-1 px-0 ${hasWindowChrome && !rail ? "pt-5 pb-3" : "pt-0.5 pb-4.5"}` : "justify-between px-3 pt-2 pb-2.5"}`}
     >
@@ -179,23 +193,9 @@ export function SidebarHeader({
             </PopoverContent>
           ) : null}
         </Popover>
-        {rail ? null : (
-          // Beside the sidebar's own controls rather than floating over the viewport: the right
-          // panel puts its own buttons in the top-right corner, so a fixed mark there overlapped
-          // them whenever the panel was open.
-          //
-          // Hidden when the rail is collapsed to icons — at that width there is no room for a
-          // wordmark, and a clipped logo reads as a rendering fault.
-          <img
-            src="/altos-logo.png"
-            alt={t`ALTOS`}
-            title={t`ALTOS`}
-            className="h-[18px] w-auto shrink-0 select-none opacity-70"
-            draggable={false}
-          />
-        )}
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 
