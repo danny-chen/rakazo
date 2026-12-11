@@ -51,6 +51,7 @@ export function SidebarRoster({
   rosterDropAction,
   applyRosterDrop,
   openSpaceChat,
+  openChatSettings,
   openSpaceSettings,
   setRenameSectionTarget,
   setDeleteSectionTarget,
@@ -80,6 +81,7 @@ export function SidebarRoster({
   rosterDropAction: (target: RosterDropTarget, sameList: boolean) => RosterDropAction | null;
   applyRosterDrop: (target: RosterDropTarget, sameList: boolean, botIds: string[]) => void;
   openSpaceChat: (spaceId: string, path: string) => void;
+  openChatSettings: (kind: "bot" | "group", id: string) => void;
   openSpaceSettings: (spaceId: string) => void;
   setRenameSectionTarget: (target: { section: BotSection; spaceId: string }) => void;
   setDeleteSectionTarget: (target: { section: BotSection; spaceId: string }) => void;
@@ -598,6 +600,31 @@ export function SidebarRoster({
                         chatTrigger
                       )}
                     </ChatMenu>
+                    {item.kind === "bot" ? (
+                      <button
+                        type="button"
+                        // The row itself is a <button>, and a button cannot nest another
+                        // button, so this sits outside ChatMenu rather than inside the row.
+                        // The wrapper div above already carries `relative` and `group/row`,
+                        // which is what makes the hover reveal and the positioning work.
+                        aria-label={t`Edit ${item.chat.name}`}
+                        title={t`Edit Profile`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          openChatSettings("bot", item.chat.id);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            openChatSettings("bot", item.chat.id);
+                          }
+                        }}
+                        className="absolute end-1.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring group-hover/row:opacity-100 [@media(hover:none)]:opacity-100"
+                      >
+                        <Pencil size={13} strokeWidth={1.8} aria-hidden="true" />
+                      </button>
+                    ) : null}
                   </div>
                 );
               })}
