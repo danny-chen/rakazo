@@ -59,6 +59,7 @@ import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { IconTooltip } from "../../components/IconTooltip";
 import { VideoPreview } from "../../components/messages/ArtifactFileCard";
 import { PdfViewer } from "../../components/messages/PdfViewer";
+import { SlidesPreview } from "../../components/slides-preview";
 import { SandboxedHtmlViewer } from "../../components/messages/SandboxedHtmlViewer";
 import { Notice } from "../../components/Notice";
 import { WindowChrome } from "../../components/WindowChrome";
@@ -1097,6 +1098,8 @@ function ArtifactPreview({
       );
     case "pdf":
       return <PdfViewer bytes={bytes} title={artifact.name} />;
+    case "slides":
+      return <SlidesPreview bytes={bytes} name={artifact.name} />;
     case "video":
       return <VideoPreview bytes={bytes} name={artifact.name} />;
     case "image":

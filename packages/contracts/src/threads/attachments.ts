@@ -90,7 +90,16 @@ export function isAttachmentImageMimeType(mimeType: string): mimeType is Attachm
   return (ATTACHMENT_IMAGE_MIME_TYPES as readonly string[]).includes(mimeType);
 }
 
-export type ArtifactPreviewKind = "html" | "markdown" | "pdf" | "image" | "video" | "text" | "none";
+export type ArtifactPreviewKind =
+  | "html"
+  | "markdown"
+  | "pdf"
+  | "image"
+  | "video"
+  | "text"
+  // A deck the agents can produce. Rendered client-side; see the slides viewer in the web app.
+  | "slides"
+  | "none";
 
 const TEXT_APPLICATION_MIME_TYPES = new Set([
   "application/json",
@@ -108,6 +117,13 @@ export function artifactPreviewKind(mimeType: string): ArtifactPreviewKind {
   if (type === "text/html") return "html";
   if (type === "text/markdown") return "markdown";
   if (type === "application/pdf") return "pdf";
+  // Both the OOXML presentation type and the legacy .ppt type reach here, and a deck saved
+  // by a different tool may carry either.
+  if (
+    type === "application/vnd.openxmlformats-officedocument.presentationml.presentation" ||
+    type === "application/vnd.ms-powerpoint"
+  )
+    return "slides";
   if (isAttachmentImageMimeType(type)) return "image";
   if (type === "video/mp4") return "video";
   if (type.startsWith("text/") || TEXT_APPLICATION_MIME_TYPES.has(type)) return "text";
