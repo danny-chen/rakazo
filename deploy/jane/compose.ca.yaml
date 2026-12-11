@@ -1,0 +1,59 @@
+# Jane's private CA, trusted by the rakazo containers.
+#
+# Without this, SSO is dead on arrival. /api/auth/capabilities reported:
+#
+#     "sso": {"name": "AI Workforce SSO", "availability": "unavailable"}
+#     "passwordAuth": false
+#
+# so there was no way to sign in at all — not through Keycloak, and not through a password,
+# because AUTH_PASSWORD_ENABLED is false by design here.
+#
+# The cause was visible only by fetching the issuer from inside the container:
+#
+#     fetch failed SELF_SIGNED_CERT_IN_CHAIN
+#
+# make-certs.sh issues from a private CA. The host trusts it, so the same URL returns 200 from
+# the shell while the container cannot complete OIDC discovery. rakazo therefore marks the
+# provider unavailable and offers nothing.
+#
+# NODE_EXTRA_CA_CERTS appends to the system trust store rather than replacing it, so upstream
+# CAs stay trusted. Mounting over ca-certificates.crt would have worked too, but it would also
+# have meant every future CA change is a file replacement inside a running image.
+#
+# Used as an override, so the 1244-line upstream compose stays untouched:
+#
+#   docker compose -p ai-workforce-rakazo \
+#     -f infra/compose/docker-compose.standalone.yml \
+#     -f deploy/jane/compose.ca.yaml \
+#     --env-file deploy/jane/.env up -d
+#
+# api and worker both talk to Keycloak, so both need it. web is a static bundle served by nginx
+# and never makes the server-side OIDC call.
+
+services:
+  api:
+    environment:
+      NODE_EXTRA_CA_CERTS: /etc/ssl/certs/ai-workforce-ca.crt
+    volumes:
+      - ${TLS_DIR:-/etc/ai-workforce-poc/tls}/ca.crt:/etc/ssl/certs/ai-workforce-ca.crt:ro
+    networks: [default, ai-workforce-model]
+
+  worker:
+    environment:
+      NODE_EXTRA_CA_CERTS: /etc/ssl/certs/ai-workforce-ca.crt
+    volumes:
+      - ${TLS_DIR:-/etc/ai-workforce-poc/tls}/ca.crt:/etc/ssl/certs/ai-workforce-ca.crt:ro
+    networks: [default, ai-workforce-model]
+
+networks:
+  ai-workforce-model:
+    name: ai-workforce-model
+    external: true
+
+# Also attach to the shared model network. Jane's LiteLLM publishes on 127.0.0.1 only, which a
+# container cannot reach, so rakazo talks to it over ai-workforce-model instead.
+#
+#   RAKAZO_LOCAL_MODELS_URL=http://litellm:4000/v1
+#
+# This is deliberately Jane's own gateway rather than the one on 192.168.30.231:4000. It keeps
+# the model behind a key we control, and it is the same process that fronts the GitLab MCP tools.
