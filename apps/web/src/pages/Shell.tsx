@@ -5,7 +5,7 @@ import { bestEffort } from "@rakazo/logging/best-effort";
 import { useIsMobile } from "@rakazo/ui-web/hooks/use-mobile";
 import { useQuery } from "@tanstack/react-query";
 import type { Ref } from "react";
-import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { CallCard } from "../components/call/CallCard";
 import { IncomingCall } from "../components/call/IncomingCall";
@@ -416,7 +416,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
   // this lists what the bot called rather than what it passed — see components/activity-column.tsx.
   const activitySteps = useMemo(() => {
     const out: Array<{ label: string; count: number; note?: string }> = [];
-    for (const message of transcript) {
+    for (const message of transcript.messages) {
       for (const block of message.blocks ?? []) {
         if (block.kind !== "steps") continue;
         for (const step of block.steps ?? []) {
