@@ -144,6 +144,26 @@ body,
   }
 }
 
+/* A tool call rising away. It fades before it finishes travelling so the eye follows the motion
+   without waiting for it, and `forwards` keeps the end state instead of snapping back. */
+@keyframes rk-bubble-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px) scale(0.98);
+  }
+}
+
 /* A page prints alone and light: the app under an open page, its popups and its backdrop stay
    off the paper, and the paper stays white past the page's end, whatever the app's theme. */
 @media print {

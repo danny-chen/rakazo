@@ -9,7 +9,7 @@ import type {
   ThinkingLevel,
 } from "@rakazo/contracts";
 import { rosterWorkStatusLabel } from "../../../lib/chat/roster-status";
-import { ActivityToast } from "../../../components/activity-toast";
+import { ActivityBubbles } from "../../../components/activity-bubbles";
 import type { ThreadMessage } from "@rakazo/contracts";
 import { BOT_NAME_MAX_LENGTH, isBuiltinToolName, resolveBotAvatarSet } from "@rakazo/contracts";
 import { botModelKey, botModelState, composerDraftKey } from "@rakazo/core";
@@ -675,15 +675,7 @@ export function BotSettings({
             </p>
           ) : null}
           {activitySteps && activitySteps.length > 0 ? (
-            // The run's activity belongs beside the bot it belongs to. Over the transcript it
-            // covered messages, and when the panel is open the transcript is narrow enough that
-            // the card sat on top of the reply being written.
-            <ActivityToast
-              steps={activitySteps}
-              running={activityRunning}
-              onDismiss={() => {}}
-              embedded
-            />
+            <ActivityBubbles steps={activitySteps} />
           ) : null}
           <InlineProfileField
             label={t`Name`}

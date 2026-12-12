@@ -412,7 +412,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
   });
   const { activeSnapshot, transcript, composerRunning } = view;
   // The steps of the run in progress, newest last. The event payload carries only a name, so
-  // this lists what the bot called rather than what it passed — see components/activity-toast.tsx.
+  // this lists what the bot called rather than what it passed — see components/activity-bubbles.tsx.
   // The most recent run's steps only. Aggregating the whole transcript counted every tool the
   // bot has ever called in this conversation, so the card grew without bound and described a
   // session rather than the work in front of the reader.
