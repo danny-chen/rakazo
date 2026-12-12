@@ -26,10 +26,16 @@ export function ActivityToast({
   steps,
   running,
   onDismiss,
+  embedded = false,
 }: {
   steps: readonly ToolStep[];
   running: boolean;
   onDismiss: () => void;
+  /**
+   * Rendered inside the bot's own panel rather than floating over the transcript. Positioning is
+   * the caller's in that case, so the fixed offsets and the dismiss button drop away.
+   */
+  embedded?: boolean;
 }) {
   const { t } = useLingui();
   const [expanded, setExpanded] = useState(false);
@@ -57,7 +63,11 @@ export function ActivityToast({
       aria-live="polite"
       data-testid="activity-toast"
       data-running={running ? "true" : undefined}
-      className="absolute end-3 top-14 z-30 w-64 overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg"
+      className={
+        embedded
+          ? "w-full overflow-hidden rounded-xl border border-border bg-popover/60 text-popover-foreground"
+          : "absolute end-3 top-14 z-30 w-64 overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg"
+      }
     >
       <button
         type="button"
@@ -101,6 +111,7 @@ export function ActivityToast({
 
       <button
         type="button"
+        hidden={embedded}
         onClick={onDismiss}
         aria-label={t`Hide activity`}
         className="absolute end-1.5 top-1.5 rounded p-0.5 text-muted-foreground/60 hover:text-foreground"

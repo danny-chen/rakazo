@@ -34,7 +34,6 @@ import { ChatColumn } from "./shell/chat/chat-column";
 import { useChatMenu } from "./shell/chat/chat-context-menu";
 import { ChatHeader } from "./shell/chat/chat-header";
 import { Transcript } from "./shell/chat/transcript";
-import { ActivityToast } from "../components/activity-toast";
 import { useChatRead } from "./shell/chat/use-chat-read";
 import { useMessageActions } from "./shell/chat/use-message-actions";
 import { useMessageJump } from "./shell/chat/use-message-jump";
@@ -428,7 +427,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
     }
     return out;
   }, [transcript]);
-  const [activityHidden, setActivityHidden] = useState(false);
   const { t } = useLingui();
   const { composerMentionTargets, footerLogos, setFooterLogos } = useComposerMentions({
     rpc,
@@ -863,13 +861,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
             rpc={rpc}
           />
         )}
-          {!activityHidden && activitySteps.length > 0 ? (
-            <ActivityToast
-              steps={activitySteps}
-              running={composerRunning}
-              onDismiss={() => setActivityHidden(true)}
-            />
-          ) : null}
       </ChatColumn>
 
       <PageViewHost />
@@ -882,6 +873,8 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
 
       <ShellSidePanel
         rpc={rpc}
+          activitySteps={activitySteps}
+          activityRunning={composerRunning}
         panel={panel}
         setPanel={setPanel}
         active={active}

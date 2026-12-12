@@ -9,6 +9,10 @@ import { RoutineEditor } from "../routines/RoutineEditor";
 import type { RoutineList } from "../routines/RoutineList";
 import { CreateGroupForm, GroupSettings } from "../space/GroupPanel";
 import { BotSettings } from "./bots/bot-panel";
+import type { ThreadMessage } from "@rakazo/contracts";
+
+type ActivityStep = Extract<ThreadMessage["blocks"][number], { kind: "steps" }>["steps"][number];
+
 import { PanelHeader } from "./panel-header";
 import { ResizableSidePanel } from "./resizable-side-panel";
 import type { Panel } from "./right-panel-state";
@@ -39,11 +43,15 @@ export function ShellSidePanel({
   discardChatAttachments,
   onCoversChat,
   onOverlays,
+  activitySteps,
+  activityRunning,
 }: {
   rpc: ReturnType<typeof createSpaceRpc>;
   panel: Panel;
   setPanel: (panel: Panel) => void;
   active: Bot | undefined;
+  activitySteps: readonly ActivityStep[];
+  activityRunning: boolean;
   activeGroup: Group | undefined;
   bots: Bot[];
   groups: Group[];
@@ -154,6 +162,8 @@ export function ShellSidePanel({
             <BotSettings
               key={active.id}
               bot={active}
+              activitySteps={activitySteps}
+              activityRunning={activityRunning}
               view={botView}
               onViewChange={setPanel}
               onClose={() => setPanel(null)}
