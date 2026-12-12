@@ -675,7 +675,7 @@ export function BotSettings({
             </p>
           ) : null}
           {activitySteps && activitySteps.length > 0 ? (
-            <ActivityBubbles steps={activitySteps} />
+            <ActivityBubbles steps={activitySteps} running={activityRunning} />
           ) : null}
           <InlineProfileField
             label={t`Name`}

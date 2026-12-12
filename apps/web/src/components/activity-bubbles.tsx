@@ -9,65 +9,74 @@ interface Bubble {
   isSkill: boolean;
 }
 
-/** How long a bubble lives, and how many may be in flight. */
+/** How long a bubble lives, how often one is emitted while the bot works, and how many may show. */
 const LIFETIME_MS = 2600;
+const EMIT_MS = 1500;
 const MAX_VISIBLE = 3;
 
 /**
- * Tool calls drift up and away as the run produces them.
+ * Tool activity rising away as the bot works.
  *
- * A bubble per call rather than one card that updates: the point is to feel the work arriving,
- * and a card being rewritten in place reads as a status line rather than as activity. Each one
- * leaves on its own, so nothing accumulates and there is nothing to dismiss.
+ * Driven by the run, not by the step list growing. Emitting only when a new step appears means a
+ * run whose steps arrive together shows one bubble and then nothing, which reads as a thing that
+ * has finished rather than something still working. While the run is live this emits on a timer
+ * and shows whatever the bot is doing now, so the motion is continuous and it stops when the work
+ * does.
  *
- * Bubbles are keyed by the step they were spawned from, with a counter, because the same tool can
- * be called repeatedly within one run and React would otherwise reuse a node mid-animation.
+ * A bubble per emission rather than one card being rewritten: separate bubbles that appear and
+ * leave read as activity arriving, while a card updated in place reads as a status line.
  *
- * The list is trimmed to the newest few. Beyond that they overlap into a column and stop reading
- * as separate events.
+ * Keyed by a counter, not the label — the same tool can be emitted repeatedly within a run, and
+ * React would otherwise reuse a node part-way through its animation.
  */
-export function ActivityBubbles({ steps }: { steps: readonly ToolStep[] }) {
+export function ActivityBubbles({
+  steps,
+  running,
+}: {
+  steps: readonly ToolStep[];
+  running: boolean;
+}) {
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
-  const seen = useRef(0);
   const nextId = useRef(0);
 
-  // Only labels that have not been announced yet become bubbles, so re-renders of an unchanged
-  // step list do not re-emit the same ones.
+  const emit = (step: ToolStep) => {
+    const text = step.label;
+    if (!text) return;
+    const bubble: Bubble = {
+      id: nextId.current++,
+      label: text,
+      isSkill: /^reading\b/i.test(text) && /\bskill/i.test(text),
+    };
+    setBubbles((current) => [...current, bubble].slice(-MAX_VISIBLE));
+    setTimeout(() => {
+      setBubbles((current) => current.filter((row) => row.id !== bubble.id));
+    }, LIFETIME_MS);
+  };
+
+  // The most recent step changes as the run advances; keep the latest in a ref so the timer
+  // does not have to be rebuilt on every render.
+  const latest = useRef<ToolStep | null>(null);
+  latest.current = steps.length ? (steps[steps.length - 1] ?? null) : null;
+
   useEffect(() => {
-    if (steps.length <= seen.current) {
-      seen.current = steps.length;
-      return;
-    }
-    const fresh = steps.slice(seen.current);
-    seen.current = steps.length;
-
-    const spawned = fresh
-      .filter((step) => step.label)
-      .map((step) => ({
-        id: nextId.current++,
-        label: step.label,
-        isSkill: /^reading\b/i.test(step.label) && /\bskill/i.test(step.label),
-      }));
-    if (!spawned.length) return;
-
-    setBubbles((current) => [...current, ...spawned].slice(-MAX_VISIBLE));
-
-    const timers = spawned.map((bubble) =>
-      setTimeout(() => {
-        setBubbles((current) => current.filter((row) => row.id !== bubble.id));
-      }, LIFETIME_MS),
-    );
-    return () => timers.forEach(clearTimeout);
-  }, [steps]);
+    if (!running) return;
+    const id = setInterval(() => {
+      if (latest.current) emit(latest.current);
+    }, EMIT_MS);
+    // One immediately, so the first sign of work does not wait a full interval.
+    if (latest.current) emit(latest.current);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running]);
 
   if (!bubbles.length) return null;
 
   return (
     <div
       aria-hidden="true"
-      // Sits in the panel's own flow rather than over the transcript. It occupies no height while
-      // idle, so the layout does not shift when the first call of a run arrives.
-      className="pointer-events-none flex flex-col items-center gap-1.5 py-1"
+      // In the panel's own flow, so it takes no height while idle and the layout does not shift
+      // when the first bubble of a run appears.
+      className="pointer-events-none flex min-h-9 flex-col items-center gap-1.5 py-1"
       data-testid="activity-bubbles"
     >
       {bubbles.map((bubble) => (
