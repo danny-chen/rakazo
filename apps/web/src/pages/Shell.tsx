@@ -1,5 +1,4 @@
 import { useLingui } from "@lingui/react/macro";
-import { Activity } from "lucide-react";
 import type { Bot } from "@rakazo/contracts";
 import { chatWoke, shownBotThreadId } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging/best-effort";
@@ -35,7 +34,7 @@ import { ChatColumn } from "./shell/chat/chat-column";
 import { useChatMenu } from "./shell/chat/chat-context-menu";
 import { ChatHeader } from "./shell/chat/chat-header";
 import { Transcript } from "./shell/chat/transcript";
-import { ActivityColumn } from "../components/activity-column";
+import { ActivityToast } from "../components/activity-toast";
 import { useChatRead } from "./shell/chat/use-chat-read";
 import { useMessageActions } from "./shell/chat/use-message-actions";
 import { useMessageJump } from "./shell/chat/use-message-jump";
@@ -414,7 +413,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
   });
   const { activeSnapshot, transcript, composerRunning } = view;
   // The steps of the run in progress, newest last. The event payload carries only a name, so
-  // this lists what the bot called rather than what it passed — see components/activity-column.tsx.
+  // this lists what the bot called rather than what it passed — see components/activity-toast.tsx.
   const activitySteps = useMemo(() => {
     const out: Array<{ label: string; count: number; note?: string }> = [];
     for (const message of transcript.messages) {
@@ -429,7 +428,7 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
     }
     return out;
   }, [transcript]);
-  const [activityOpen, setActivityOpen] = useState(false);
+  const [activityHidden, setActivityHidden] = useState(false);
   const { t } = useLingui();
   const { composerMentionTargets, footerLogos, setFooterLogos } = useComposerMentions({
     rpc,
@@ -864,26 +863,13 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
             rpc={rpc}
           />
         )}
-        {activityOpen ? (
-          <ActivityColumn steps={activitySteps} onClose={() => setActivityOpen(false)} />
-        ) : (
-          // A labelled pill, not a bare count. The first version was a small square showing only
-          // the number, and it read as a notification badge on the message beside it.
-          <button
-            type="button"
-            onClick={() => setActivityOpen(true)}
-            data-testid="activity-toggle"
-            className="absolute end-3 top-14 z-20 flex items-center gap-1.5 rounded-full border border-border bg-popover px-2.5 py-1 text-body-sm text-muted-foreground shadow-sm hover:border-foreground/30 hover:text-foreground"
-          >
-            <Activity size={13} strokeWidth={2} aria-hidden="true" />
-            <span>{t`Activity`}</span>
-            {activitySteps.length ? (
-              <span className="rounded-full bg-muted px-1.5 text-label tabular-nums">
-                {activitySteps.length}
-              </span>
-            ) : null}
-          </button>
-        )}
+          {!activityHidden && activitySteps.length > 0 ? (
+            <ActivityToast
+              steps={activitySteps}
+              running={composerRunning}
+              onDismiss={() => setActivityHidden(true)}
+            />
+          ) : null}
       </ChatColumn>
 
       <PageViewHost />
