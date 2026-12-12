@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { Activity } from "lucide-react";
 import type { Bot } from "@rakazo/contracts";
 import { chatWoke, shownBotThreadId } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging/best-effort";
@@ -866,17 +867,21 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
         {activityOpen ? (
           <ActivityColumn steps={activitySteps} onClose={() => setActivityOpen(false)} />
         ) : (
-          // A thin edge button rather than a header icon: the header already carries navigation,
-          // panel and call controls, and this belongs with the transcript it summarises.
+          // A labelled pill, not a bare count. The first version was a small square showing only
+          // the number, and it read as a notification badge on the message beside it.
           <button
             type="button"
             onClick={() => setActivityOpen(true)}
-            aria-label={t`Show activity`}
-            title={t`Show activity`}
-            data-activity-count={activitySteps.length || undefined}
-            className="absolute end-2 top-16 z-20 rounded-md border border-border bg-popover px-2 py-1 text-label text-muted-foreground shadow-sm hover:text-foreground"
+            data-testid="activity-toggle"
+            className="absolute end-3 top-14 z-20 flex items-center gap-1.5 rounded-full border border-border bg-popover px-2.5 py-1 text-body-sm text-muted-foreground shadow-sm hover:border-foreground/30 hover:text-foreground"
           >
-            {activitySteps.length ? activitySteps.length : "·"}
+            <Activity size={13} strokeWidth={2} aria-hidden="true" />
+            <span>{t`Activity`}</span>
+            {activitySteps.length ? (
+              <span className="rounded-full bg-muted px-1.5 text-label tabular-nums">
+                {activitySteps.length}
+              </span>
+            ) : null}
           </button>
         )}
       </ChatColumn>
