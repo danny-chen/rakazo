@@ -55,7 +55,6 @@ import { ShellDialogs, useShellDialogs } from "./shell/shell-dialogs";
 import { AppOverlays, SettingsOverlays } from "./shell/shell-overlays";
 import { isApplePlatform } from "./shell/shell-shortcuts";
 import { ShellSidePanel } from "./shell/side-panel";
-import { ActivityBubbles } from "../components/activity-bubbles";
 import { ArchivedChats } from "./shell/sidebar/archived-chats";
 import { ShellSidebar } from "./shell/sidebar/shell-sidebar";
 import { BotsSidebarLayout } from "./shell/sidebar/sidebar-layout";
@@ -412,28 +411,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
     meId: userId,
   });
   const { activeSnapshot, transcript, composerRunning } = view;
-  // The steps of the run in progress, newest last. The event payload carries only a name, so
-  // this lists what the bot called rather than what it passed — see components/activity-bubbles.tsx.
-  // The most recent run's steps only. Aggregating the whole transcript counted every tool the
-  // bot has ever called in this conversation, so the card grew without bound and described a
-  // session rather than the work in front of the reader.
-  const activitySteps = useMemo(() => {
-    for (let i = transcript.messages.length - 1; i >= 0; i--) {
-      const blocks = transcript.messages[i]?.blocks ?? [];
-      for (let j = blocks.length - 1; j >= 0; j--) {
-        const block = blocks[j];
-        if (block?.kind !== "steps") continue;
-        const out: Array<{ label: string; count: number; note?: string }> = [];
-        for (const step of block.steps ?? []) {
-          const match = out.find((row) => row.label === step.label);
-          if (match) match.count += 1;
-          else out.push({ label: step.label, count: 1, note: step.note });
-        }
-        return out;
-      }
-    }
-    return [];
-  }, [transcript]);
   const { t } = useLingui();
   const { composerMentionTargets, footerLogos, setFooterLogos } = useComposerMentions({
     rpc,
@@ -868,12 +845,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
             rpc={rpc}
           />
         )}
-        {/* Beside the transcript rather than inside the bot's panel: a run's activity is worth
-            watching while it happens, and a panel has to be opened first, which most of the time
-            it is not. */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-24 z-30 flex justify-center">
-          <ActivityBubbles steps={activitySteps} running={composerRunning} />
-        </div>
       </ChatColumn>
 
       <PageViewHost />

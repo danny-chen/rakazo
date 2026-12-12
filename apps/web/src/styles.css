@@ -145,27 +145,6 @@ body,
 }
 
 /* A tool call rising away. It fades before it finishes travelling so the eye follows the motion
-   without waiting for it, and `forwards` keeps the end state instead of snapping back. */
-@keyframes rk-bubble-rise {
-  /* Starts beside the avatar and travels to the top of the panel header, which is where the eye
-     is already looking. The distance is measured in the element's own height so it scales with
-     the container instead of being tied to one panel's padding. */
-  0% {
-    opacity: 0;
-    transform: translateY(0) scale(0.94);
-  }
-  14% {
-    opacity: 1;
-    transform: translateY(-14px) scale(1);
-  }
-  62% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-132px) scale(0.97);
-  }
-}
 /* A page prints alone and light: the app under an open page, its popups and its backdrop stay
    off the paper, and the paper stays white past the page's end, whatever the app's theme. */
 @media print {
