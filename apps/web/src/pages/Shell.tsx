@@ -413,19 +413,25 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
   const { activeSnapshot, transcript, composerRunning } = view;
   // The steps of the run in progress, newest last. The event payload carries only a name, so
   // this lists what the bot called rather than what it passed — see components/activity-toast.tsx.
+  // The most recent run's steps only. Aggregating the whole transcript counted every tool the
+  // bot has ever called in this conversation, so the card grew without bound and described a
+  // session rather than the work in front of the reader.
   const activitySteps = useMemo(() => {
-    const out: Array<{ label: string; count: number; note?: string }> = [];
-    for (const message of transcript.messages) {
-      for (const block of message.blocks ?? []) {
-        if (block.kind !== "steps") continue;
+    for (let i = transcript.messages.length - 1; i >= 0; i--) {
+      const blocks = transcript.messages[i]?.blocks ?? [];
+      for (let j = blocks.length - 1; j >= 0; j--) {
+        const block = blocks[j];
+        if (block?.kind !== "steps") continue;
+        const out: Array<{ label: string; count: number; note?: string }> = [];
         for (const step of block.steps ?? []) {
           const match = out.find((row) => row.label === step.label);
           if (match) match.count += 1;
           else out.push({ label: step.label, count: 1, note: step.note });
         }
+        return out;
       }
     }
-    return out;
+    return [];
   }, [transcript]);
   const { t } = useLingui();
   const { composerMentionTargets, footerLogos, setFooterLogos } = useComposerMentions({

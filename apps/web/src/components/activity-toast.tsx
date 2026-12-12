@@ -122,17 +122,42 @@ export function ActivityToast({
   );
 }
 
+/**
+ * The skill's own name, pulled out of the label the runtime writes.
+ *
+ * `pi-runtime-tools.ts` renders a skill read as "Reading <skill>: <name>" or
+ * "Reading <file> from <skill>", so the name is already in the string. Grouping by keyword and
+ * showing the whole label left "Reading skill: QA acceptance" under a heading called Skills —
+ * which says nothing the heading did not.
+ */
+function skillName(label: string): string {
+  const from = label.match(/\bfrom\s+(.+)$/);
+  if (from?.[1]) return from[1].trim();
+  const colon = label.match(/:\s*(.+)$/);
+  if (colon?.[1]) return colon[1].trim();
+  return label;
+}
+
+function isSkillStep(label: string): boolean {
+  return /^reading\b/i.test(label) && /\bskill/i.test(label);
+}
+
 function splitByKind(steps: readonly ToolStep[]) {
   const skills: ToolStep[] = [];
   const tools: ToolStep[] = [];
   for (const step of steps) {
-    // `skill_read` loads a skill into context. Anything else whose name mentions a skill is
-    // grouped the same way, since a plugin may expose one under another name.
-    (/\bskill/i.test(step.label) ? skills : tools).push(step);
+    if (!isSkillStep(step.label)) {
+      tools.push(step);
+      continue;
+    }
+    const name = skillName(step.label);
+    // The same skill read twice reads as one line with a count, the way the runtime groups them.
+    const seen = skills.find((row) => skillName(row.label) === name);
+    if (seen) seen.count += step.count;
+    else skills.push({ ...step, label: name });
   }
   return { skills, tools };
 }
-
 function Group({
   label,
   steps,
