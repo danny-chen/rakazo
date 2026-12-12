@@ -619,7 +619,7 @@ export function BotSettings({
         </PanelHeader>
         <div
           data-testid="bot-profile-header"
-          className="flex flex-col items-center pb-5 text-center"
+          className="relative flex flex-col items-center pb-5 text-center"
         >
           <div className="relative flex justify-center pb-4">
             {/* The halo is the bot's own colour, so a red bot glows red and an orange one orange
@@ -674,6 +674,7 @@ export function BotSettings({
               {rosterWorkStatusLabel(bot.status)}
             </p>
           ) : null}
+          {/* Out of flow, so bubbles rising through it do not push the name down. */}
           {activitySteps && activitySteps.length > 0 ? (
             <ActivityBubbles steps={activitySteps} running={activityRunning} />
           ) : null}
