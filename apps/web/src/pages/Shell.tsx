@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import type { Bot } from "@rakazo/contracts";
 import { chatWoke, shownBotThreadId } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging/best-effort";
@@ -33,6 +34,7 @@ import { ChatColumn } from "./shell/chat/chat-column";
 import { useChatMenu } from "./shell/chat/chat-context-menu";
 import { ChatHeader } from "./shell/chat/chat-header";
 import { Transcript } from "./shell/chat/transcript";
+import { ActivityColumn } from "../components/activity-column";
 import { useChatRead } from "./shell/chat/use-chat-read";
 import { useMessageActions } from "./shell/chat/use-message-actions";
 import { useMessageJump } from "./shell/chat/use-message-jump";
@@ -410,6 +412,24 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
     meId: userId,
   });
   const { activeSnapshot, transcript, composerRunning } = view;
+  // The steps of the run in progress, newest last. The event payload carries only a name, so
+  // this lists what the bot called rather than what it passed — see components/activity-column.tsx.
+  const activitySteps = useMemo(() => {
+    const out: Array<{ label: string; count: number; note?: string }> = [];
+    for (const message of transcript) {
+      for (const block of message.blocks ?? []) {
+        if (block.kind !== "steps") continue;
+        for (const step of block.steps ?? []) {
+          const match = out.find((row) => row.label === step.label);
+          if (match) match.count += 1;
+          else out.push({ label: step.label, count: 1, note: step.note });
+        }
+      }
+    }
+    return out;
+  }, [transcript]);
+  const [activityOpen, setActivityOpen] = useState(false);
+  const { t } = useLingui();
   const { composerMentionTargets, footerLogos, setFooterLogos } = useComposerMentions({
     rpc,
     queries,
@@ -842,6 +862,22 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
             onOpenApprovalSettings={openApprovalSettings}
             rpc={rpc}
           />
+        )}
+        {activityOpen ? (
+          <ActivityColumn steps={activitySteps} onClose={() => setActivityOpen(false)} />
+        ) : (
+          // A thin edge button rather than a header icon: the header already carries navigation,
+          // panel and call controls, and this belongs with the transcript it summarises.
+          <button
+            type="button"
+            onClick={() => setActivityOpen(true)}
+            aria-label={t`Show activity`}
+            title={t`Show activity`}
+            data-activity-count={activitySteps.length || undefined}
+            className="absolute end-2 top-16 z-20 rounded-md border border-border bg-popover px-2 py-1 text-label text-muted-foreground shadow-sm hover:text-foreground"
+          >
+            {activitySteps.length ? activitySteps.length : "·"}
+          </button>
         )}
       </ChatColumn>
 
