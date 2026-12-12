@@ -8,6 +8,7 @@ import type {
   ReplyMode,
   ThinkingLevel,
 } from "@rakazo/contracts";
+import { rosterWorkStatusLabel } from "../../../lib/chat/roster-status";
 import { BOT_NAME_MAX_LENGTH, isBuiltinToolName, resolveBotAvatarSet } from "@rakazo/contracts";
 import { botModelKey, botModelState, composerDraftKey } from "@rakazo/core";
 import { localizeModelEntry } from "@rakazo/i18n/model-provider";
@@ -611,12 +612,27 @@ export function BotSettings({
           data-testid="bot-profile-header"
           className="flex flex-col items-center pb-5 text-center"
         >
-          <div className="flex justify-center pb-4">
-            <AvatarStudioPopover
+          <div className="relative flex justify-center pb-4">
+            {/* The halo is the bot's own colour, so a red bot glows red and an orange one orange
+                without enumerating a palette here. It breathes while the bot works and sits still
+                otherwise — the difference between "alive" and "always moving". */}
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 -z-10 rounded-full blur-2xl ${
+                bot.status === "working"
+                  ? "motion-safe:animate-[rk-halo-breathe_3.4s_ease-in-out_infinite]"
+                  : "opacity-40"
+              }`}
+              style={{
+                background: `radial-gradient(circle at 50% 45%, ${color} 0%, transparent 68%)`,
+              }}
+            />
+            <div className="flex justify-center pb-4">
+              <AvatarStudioPopover
               value={color}
               identity={bot.id}
               status={bot.status}
-              size={76}
+              size={104}
               onGenerate={canGenerateAvatar ? askForPictures : undefined}
               avatarSet={avatarSet}
               onChange={(newColor, nextAvatarSet) => {
@@ -627,8 +643,28 @@ export function BotSettings({
                   ...(nextAvatarSet !== undefined ? { avatarSet: nextAvatarSet } : {}),
                 });
               }}
-            />
+              />
+            </div>
           </div>
+          {rosterWorkStatusLabel(bot.status) ? (
+            // Reuses the sidebar's wording rather than inventing a second vocabulary for the same
+            // state. The dot only renders alongside a label, so a state with no words for it never
+            // appears as a bare coloured speck.
+            <p
+              data-testid="bot-profile-status"
+              className="mt-1 flex items-center gap-1.5 text-body-sm text-muted-foreground"
+            >
+              <span
+                aria-hidden="true"
+                className={`size-1.5 rounded-full ${
+                  bot.status === "working"
+                    ? "bg-status-working motion-safe:animate-[rkPulse_1.6s_ease-in-out_infinite]"
+                    : "bg-muted-foreground/50"
+                }`}
+              />
+              {rosterWorkStatusLabel(bot.status)}
+            </p>
+          ) : null}
           <InlineProfileField
             label={t`Name`}
             editLabel={t`Edit name`}

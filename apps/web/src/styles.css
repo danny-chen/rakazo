@@ -130,6 +130,20 @@ body,
   }
 }
 
+/* The bot profile's halo. Slower and softer than rkPulse: it runs behind a 104px avatar for as
+   long as the panel is open, and a fast pulse there reads as agitation rather than life. */
+@keyframes rk-halo-breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.05);
+  }
+}
+
 /* A page prints alone and light: the app under an open page, its popups and its backdrop stay
    off the paper, and the paper stays white past the page's end, whatever the app's theme. */
 @media print {
