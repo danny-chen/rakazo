@@ -74,6 +74,11 @@ async function computePreview(mimeType: string, file: File): Promise<PreviewCont
       return { kind: "image", uri: file.uri };
     case "video":
       return { kind: "video", uri: file.uri };
+      case "slides":
+        // No deck viewer here: the browser renders it through @jvmr/pptx-to-html, and
+        // pulling that into the mobile bundle would add a dependency for one file type.
+        // Handing the file to a platform viewer beats an empty pane.
+        return { kind: "unsupported" };
     case "none":
       return { kind: "unsupported" };
   }
