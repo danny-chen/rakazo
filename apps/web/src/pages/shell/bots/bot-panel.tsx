@@ -9,8 +9,6 @@ import type {
   ThinkingLevel,
 } from "@rakazo/contracts";
 import { rosterWorkStatusLabel } from "../../../lib/chat/roster-status";
-import { ActivityBubbles } from "../../../components/activity-bubbles";
-import type { ThreadMessage } from "@rakazo/contracts";
 import { BOT_NAME_MAX_LENGTH, isBuiltinToolName, resolveBotAvatarSet } from "@rakazo/contracts";
 import { botModelKey, botModelState, composerDraftKey } from "@rakazo/core";
 import { localizeModelEntry } from "@rakazo/i18n/model-provider";
@@ -77,8 +75,6 @@ function advancedValues(bot: Bot) {
 /** The panel itself, or one of its whole lists. */
 export type BotPanelView = "settings" | "routines" | "pages";
 
-type ActivityStep = Extract<ThreadMessage["blocks"][number], { kind: "steps" }>["steps"][number];
-
 
 /**
  * A bot's panel: its profile, then its computer, routines and pages, then its settings, with the
@@ -95,12 +91,8 @@ export function BotSettings({
   onExport,
   onClear,
   focusModel = 0,
-  activitySteps,
-  activityRunning = false,
 }: {
   bot: Bot;
-  activitySteps?: readonly ActivityStep[];
-  activityRunning?: boolean;
   view?: BotPanelView;
   onViewChange?: (view: BotPanelView) => void;
   onClose?: () => void;
@@ -673,10 +665,6 @@ export function BotSettings({
               />
               {rosterWorkStatusLabel(bot.status)}
             </p>
-          ) : null}
-          {/* Out of flow, so bubbles rising through it do not push the name down. */}
-          {activitySteps && activitySteps.length > 0 ? (
-            <ActivityBubbles steps={activitySteps} running={activityRunning} />
           ) : null}
           <InlineProfileField
             label={t`Name`}

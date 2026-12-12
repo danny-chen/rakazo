@@ -76,10 +76,9 @@ export function ActivityBubbles({
       aria-hidden="true"
       // In the panel's own flow, so it takes no height while idle and the layout does not shift
       // when the first bubble of a run appears.
-      // Absolutely positioned so the bubbles do not take part in the header's layout — a column
-      // of them between the status line and the name would push the name down and shift it again
-      // as each one appears. They rise past the avatar toward the panel's top edge.
-      className="pointer-events-none absolute inset-x-0 bottom-full flex flex-col items-center gap-1.5"
+      // Over the transcript, above the composer. Stacked in a column so several can be in flight
+      // without overlapping; each rises out of the stack rather than sideways.
+      className="pointer-events-none flex flex-col items-center gap-1.5"
       data-testid="activity-bubbles"
     >
       {bubbles.map((bubble) => (

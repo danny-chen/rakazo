@@ -55,6 +55,7 @@ import { ShellDialogs, useShellDialogs } from "./shell/shell-dialogs";
 import { AppOverlays, SettingsOverlays } from "./shell/shell-overlays";
 import { isApplePlatform } from "./shell/shell-shortcuts";
 import { ShellSidePanel } from "./shell/side-panel";
+import { ActivityBubbles } from "../components/activity-bubbles";
 import { ArchivedChats } from "./shell/sidebar/archived-chats";
 import { ShellSidebar } from "./shell/sidebar/shell-sidebar";
 import { BotsSidebarLayout } from "./shell/sidebar/sidebar-layout";
@@ -867,6 +868,12 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
             rpc={rpc}
           />
         )}
+        {/* Beside the transcript rather than inside the bot's panel: a run's activity is worth
+            watching while it happens, and a panel has to be opened first, which most of the time
+            it is not. */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-24 z-30 flex justify-center">
+          <ActivityBubbles steps={activitySteps} running={composerRunning} />
+        </div>
       </ChatColumn>
 
       <PageViewHost />
@@ -879,8 +886,6 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
 
       <ShellSidePanel
         rpc={rpc}
-          activitySteps={activitySteps}
-          activityRunning={composerRunning}
         panel={panel}
         setPanel={setPanel}
         active={active}
