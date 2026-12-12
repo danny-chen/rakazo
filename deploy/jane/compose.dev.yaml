@@ -50,17 +50,26 @@ services:
       #
       # What is listed is what changes during development. A change to a package's types or
       # package.json still needs a build; a change to code does not.
-      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/apps/web/src:/app/apps/web/src
-      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/apps/web/public:/app/apps/web/public
-      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/apps/web/index.html:/app/apps/web/index.html
-      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/apps/web/vite.config.ts:/app/apps/web/vite.config.ts
-      # packages/<name>/src only. Mounting a whole package would cover the node_modules pnpm
-      # gives that package — in a workspace each package has its own, and replacing the directory
-      # replaces it with the working tree's, which has none.
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/adapter-kit/src:/app/packages/adapter-kit/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/adapters/src:/app/packages/adapters/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/auth/src:/app/packages/auth/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/chat-ui/src:/app/packages/chat-ui/src
       - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/contracts/src:/app/packages/contracts/src
       - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/core/src:/app/packages/core/src
-      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/ui-web/src:/app/packages/ui-web/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/db/src:/app/packages/db/src
       - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/i18n/src:/app/packages/i18n/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/logging/src:/app/packages/logging/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/memory/src:/app/packages/memory/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/page-kit/src:/app/packages/page-kit/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/testkit/src:/app/packages/testkit/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/ui-tokens/src:/app/packages/ui-tokens/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/packages/ui-web/src:/app/packages/ui-web/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/apps/web/src:/app/apps/web/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/apps/api/src:/app/apps/api/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/apps/worker/src:/app/apps/worker/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/apps/exact/src:/app/apps/exact/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/apps/desktop/src:/app/apps/desktop/src
+      - ${RAKAZO_SOURCE:-/home/altos/works/ai-digital-workforce/rakazo}/apps/www/src:/app/apps/www/src
       # Secrets still come from the same place as production. Without them the server starts and
       # then fails every request.
       - secrets-web:/run/rakazo-secrets:ro
